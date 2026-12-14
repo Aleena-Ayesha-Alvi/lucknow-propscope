@@ -37,10 +37,11 @@ export default function EmiCalculator({ price }: { price: number }) {
       {result && (
         <div className="result">
           <div className="price">{inrFull(result.emi)} / month</div>
-          <div className="muted">Total interest {inrFull(result.totalInterest)} · Total payable {inrFull(result.totalPayment)}</div>
+          <div className="muted">Principal {inrFull(principal)}, interest {inrFull(result.totalInterest)}</div>
+          <div className="split" aria-hidden="true"><span style={{ width: `${(principal / result.totalPayment) * 100}%` }} /></div>
         </div>
       )}
-      <span className="muted">Defaults to 80% of the listed price, a typical loan-to-value ratio.</span>
+      <span className="muted">The loan amount starts at 80% of the price, a typical loan-to-value ratio.</span>
     </form>
   );
 }

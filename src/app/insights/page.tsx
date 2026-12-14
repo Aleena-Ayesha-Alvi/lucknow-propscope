@@ -2,37 +2,32 @@ import Link from "next/link";
 import { localityStats } from "@/lib/stats";
 import { inr } from "@/lib/format";
 
-export const metadata = { title: "Market insights — PropScope Lucknow" };
+export const metadata = { title: "Locality prices — PropScope Lucknow" };
 
 export default function Insights() {
   const stats = localityStats();
-  const max = Math.max(...stats.map((s) => s.medianPricePerSqft));
+  const lo = Math.floor(Math.min(...stats.map((s) => s.minPricePerSqft)) / 1000) * 1000;
+  const hi = Math.ceil(Math.max(...stats.map((s) => s.maxPricePerSqft)) / 1000) * 1000;
+  const pos = (v: number) => ((v - lo) / (hi - lo)) * 100;
   return (
     <>
-      <section className="hero">
-        <h1>Lucknow locality insights</h1>
-        <p>Median price per sq ft, price range and RERA share for each locality, computed from current listings by <code>/api/localities</code>.</p>
-        <p className="note">Figures come from the synthetic demo dataset and are not real market rates.</p>
+      <section className="page-head">
+        <h1>What a square foot costs, locality by locality</h1>
+        <p>Each bar spans ₹{lo.toLocaleString("en-IN")} to ₹{hi.toLocaleString("en-IN")} per sq ft. The shaded part is the locality&apos;s price range and the marker is its median. Select a locality to see its listings.</p>
+        <p className="note">Figures come from the synthetic demo dataset, served by /api/localities.</p>
       </section>
-      <div style={{ overflowX: "auto", margin: "18px 0 40px" }}>
-        <table>
-          <thead>
-            <tr><th>Locality</th><th className="hide-sm">Zone</th><th>Listings</th><th>Median ₹/sq ft</th><th className="hide-sm" style={{ width: "26%" }}></th><th>Median price</th><th className="hide-sm">RERA</th></tr>
-          </thead>
-          <tbody>
-            {stats.map((s) => (
-              <tr key={s.locality}>
-                <td><Link href={`/?locality=${encodeURIComponent(s.locality)}`}><b>{s.locality}</b></Link></td>
-                <td className="hide-sm">{s.zone}</td>
-                <td>{s.listings}</td>
-                <td>₹{s.medianPricePerSqft.toLocaleString("en-IN")}<div className="muted" style={{ fontSize: ".75rem" }}>₹{s.minPricePerSqft.toLocaleString("en-IN")}–{s.maxPricePerSqft.toLocaleString("en-IN")}</div></td>
-                <td className="hide-sm"><div className="bar" style={{ width: `${(s.medianPricePerSqft / max) * 100}%` }} /></td>
-                <td>{inr(s.medianPrice)}</td>
-                <td className="hide-sm">{s.reraShare}%</td>
-              </tr>
-            ))}
-          </tbody>
-        </table>
+      <div className="loc-list">
+        {stats.map((s) => (
+          <Link key={s.locality} href={`/?locality=${encodeURIComponent(s.locality)}`} className="loc">
+            <div><b>{s.locality}</b><div className="muted">{s.zone} Lucknow, {s.listings} listings</div></div>
+            <div className="range" title={`₹${s.minPricePerSqft}–₹${s.maxPricePerSqft}`}>
+              <i style={{ left: `${pos(s.minPricePerSqft)}%`, width: `${pos(s.maxPricePerSqft) - pos(s.minPricePerSqft)}%` }} />
+              <em style={{ left: `calc(${pos(s.medianPricePerSqft)}% - 2px)` }} />
+            </div>
+            <div><b>₹{s.medianPricePerSqft.toLocaleString("en-IN")}</b><div className="muted">median per sq ft</div></div>
+            <div className="hide-sm"><b>{inr(s.medianPrice)}</b><div className="muted">median price</div></div>
+          </Link>
+        ))}
       </div>
     </>
   );

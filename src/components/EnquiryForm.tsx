@@ -19,7 +19,7 @@ export default function EnquiryForm({ propertyId }: { propertyId: string }) {
         body: JSON.stringify({ propertyId, name, phone, message }),
       });
       const json = await r.json();
-      if (r.ok) { setStatus({ ok: true, text: `Enquiry ${json.id} received. (Demo: not sent to anyone.)` }); setName(""); setPhone(""); setMessage(""); }
+      if (r.ok) { setStatus({ ok: true, text: `Callback requested (${json.id}). This is a demo, so nobody will call.` }); setName(""); setPhone(""); setMessage(""); }
       else setStatus({ ok: false, text: (json.errors ?? [json.error]).join("; ") });
     } finally { setBusy(false); }
   }
@@ -30,7 +30,7 @@ export default function EnquiryForm({ propertyId }: { propertyId: string }) {
       <div><label>Name</label><input value={name} onChange={(e) => setName(e.target.value)} /></div>
       <div><label>Mobile number</label><input value={phone} inputMode="tel" placeholder="98XXXXXXXX" onChange={(e) => setPhone(e.target.value)} /></div>
       <div><label>Message (optional)</label><textarea rows={3} value={message} onChange={(e) => setMessage(e.target.value)} /></div>
-      <button type="submit" disabled={busy}>{busy ? "Sending…" : "Send enquiry"}</button>
+      <button type="submit" disabled={busy}>{busy ? "Sending" : "Request callback"}</button>
       {status && <p className={status.ok ? "success" : "error"}>{status.text}</p>}
     </form>
   );

@@ -12,16 +12,16 @@ const endpoints = [
 export default function ApiDocs() {
   return (
     <>
-      <section className="hero">
+      <section className="page-head">
         <h1>REST API</h1>
         <p>Every page on this site is built on these JSON endpoints, implemented as Next.js route handlers with input validation and proper HTTP status codes.</p>
       </section>
-      <div className="panel" style={{ margin: "18px 0 40px" }}>
+      <div className="panel" style={{ margin: "22px 0 50px" }}>
         {endpoints.map((e) => (
           <div key={e.path + e.m} className="endpoint">
-            <div><span className="method">{e.m}</span><code>{e.path}</code></div>
+            <div><span className={`method ${e.m === "POST" ? "post" : ""}`}>{e.m}</span><code>{e.path}</code></div>
             <p className="muted" style={{ margin: "4px 0" }}>{e.desc}</p>
-            {e.example && <a href={e.example}><code>{e.example}</code> ↗</a>}
+            {e.example && <a href={e.example} style={{ color: "var(--teal)", fontWeight: 600 }}><code>{e.example}</code></a>}
             {e.body && <pre>{`curl -X POST ${e.path} -H "Content-Type: application/json" -d '${e.body}'`}</pre>}
           </div>
         ))}

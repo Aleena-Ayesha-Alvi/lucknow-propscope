@@ -13,10 +13,13 @@ export default function RootLayout({ children }: Readonly<{ children: React.Reac
       <body>
         <header className="site">
           <div className="container">
-            <Link href="/" className="logo">Prop<span>Scope</span> Lucknow</Link>
+            <Link href="/" className="logo">
+              <svg viewBox="0 0 120 100" aria-hidden="true"><path d="M6 100V46c0-8 6-12 12-14 4-10 12-14 18-14 4-8 14-14 24-16 10 2 20 8 24 16 6 0 14 4 18 14 6 2 12 6 12 14v54z" fill="#0f766e" /></svg>
+              PropScope
+            </Link>
             <nav className="main">
               <Link href="/">Browse</Link>
-              <Link href="/insights">Market insights</Link>
+              <Link href="/insights">Prices</Link>
               <Link href="/api-docs">API</Link>
             </nav>
           </div>

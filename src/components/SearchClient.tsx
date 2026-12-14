@@ -12,7 +12,7 @@ const PRICE_BANDS = [
   { label: "Above ₹1.5 Cr", min: "15000000", max: "" },
 ];
 
-export default function SearchClient({ localities }: { localities: string[] }) {
+export default function SearchClient({ localities, medians }: { localities: string[]; medians: Record<string, number> }) {
   const [q, setQ] = useState("");
   const [locality, setLocality] = useState("");
 
@@ -106,23 +106,34 @@ export default function SearchClient({ localities }: { localities: string[] }) {
         </div>
       </div>
 
+      <div className="quick" role="group" aria-label="Popular localities">
+        {["Gomti Nagar", "Hazratganj", "Indira Nagar", "Sushant Golf City", "Jankipuram"].map((l) => (
+          <button key={l} type="button" aria-pressed={locality === l} onClick={() => reset(setLocality)(locality === l ? "" : l)}>{l}</button>
+        ))}
+      </div>
+
       <div className="meta-row">
-        <span>{res ? `${res.total} properties found` : "Loading…"}</span>
-        {res && <span>Page {res.page} of {res.totalPages}</span>}
+        <span>{res ? <><b>{res.total}</b> homes match</> : "Loading listings"}</span>
       </div>
       {error && <p className="error">{error}</p>}
 
       <div className="grid" aria-busy={loading}>
         {loading && !res
           ? Array.from({ length: 6 }, (_, i) => <div key={i} className="skeleton" />)
-          : res?.data.map((p) => <PropertyCard key={p.id} p={p} />)}
+          : res?.data.map((p) => <PropertyCard key={p.id} p={p} deal={p.pricePerSqft < (medians[p.locality] ?? 0) * 0.95} />)}
       </div>
-      {res && res.total === 0 && <p className="muted">No properties match these filters. Try widening the budget or locality.</p>}
+      {res && res.total === 0 && (
+        <div className="empty">
+          <h3>No homes match these filters</h3>
+          <p className="muted">Widen the budget or clear the locality to see more listings.</p>
+        </div>
+      )}
 
       {res && res.totalPages > 1 && (
         <div className="pager">
-          <button className="ghost" disabled={page <= 1} onClick={() => setPage(page - 1)}>← Previous</button>
-          <button className="ghost" disabled={page >= res.totalPages} onClick={() => setPage(page + 1)}>Next →</button>
+          <button className="ghost" disabled={page <= 1} onClick={() => setPage(page - 1)}>Previous</button>
+          <span>Page {res.page} of {res.totalPages}</span>
+          <button className="ghost" disabled={page >= res.totalPages} onClick={() => setPage(page + 1)}>Next</button>
         </div>
       )}
     </>
